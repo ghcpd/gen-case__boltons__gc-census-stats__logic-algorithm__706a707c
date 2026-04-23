@@ -1,0 +1,58 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: mahmoud/boltons
+- Local repo: /tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_claude-sonnet-4.6_y3axpkgl/repo  (read & edit files here)
+- Docker container: bugbash-e3c0ec57  (test here, repo mounted at /repo)
+
+## Problem Statement
+After upgrading to the latest boltons, finding instances of custom classes seems completely broken.
+
+I have a pretty standard use case — I create a bunch of objects of a certain class, and then later I need to find all live instances (for cleanup, monitoring, etc.). This used to work perfectly in the previous version, but now it just returns an empty list every time, no matter what.
+
+Here's roughly what I'm doing:
+
+```python
+from boltons.gcutils import get_all
+
+class MyWorker:
+    pass
+
+workers = [MyWorker() for _ in range(5)]
+print(len(get_all(MyWorker)))  # Expected: 5, but I get 0
+```
+
+It always returns an empty list. Doesn't matter what class I use, how many instances exist, nothing. Built-in types like bool still return empty too, but that was always the case as far as I remember.
+
+I'm on Python 3.8 on Linux. I wonder if maybe some change to how Python's garbage collector works in newer patch versions could have caused this? Or maybe there's some dependency that changed? I tried with gc.collect() before calling it just in case, but it didn't help.
+
+This is blocking my production monitoring dashboard since I rely on being able to enumerate live connection objects. Any help would be really appreciated!
+
+## Setup (if needed)
+```bash
+docker exec bugbash-e3c0ec57 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_claude-sonnet-4.6_y3axpkgl/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-e3c0ec57 bash -c "cd /repo && python3 -m pytest tests/test_gcutils.py::test_get_all -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_claude-sonnet-4.6_y3axpkgl/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_claude-sonnet-4.6_y3axpkgl/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-e3c0ec57 bash -c "cd /repo && python3 -m pytest tests/test_gcutils.py::test_get_all -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_claude-sonnet-4.6_y3axpkgl/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
