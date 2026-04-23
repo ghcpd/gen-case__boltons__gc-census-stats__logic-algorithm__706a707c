@@ -1,0 +1,951 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `1acdb4d4-7bb1-465b-b991-480b152427b7`  
+> - **Started:** 4/23/2026, 1:45:50 AM  
+> - **Duration:** 1m 21s  
+> - **Exported:** 4/23/2026, 1:47:12 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_f5cf5d3c.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 6s</sub>
+
+### 💬 Copilot
+
+I’m pulling in the task brief first, then I’ll inspect the repo and make the requested change end-to-end.
+
+---
+
+<sub>⏱️ 6s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_f5cf5d3c.txt.**
+
+/tmp/prompt_f5cf5d3c.txt
+
+<details>
+<summary>59 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: mahmoud/boltons
+7. - Local repo: /tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo  (read & edit files here)
+8. - Docker container: bugbash-09aa61c9  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. After upgrading to the latest boltons, finding instances of custom classes seems completely broken.
+12. 
+13. I have a pretty standard use case — I create a bunch of objects of a certain class, and then later I need to find all live instances (for cleanup, monitoring, etc.). This used to work perfectly in the previous version, but now it just returns an empty list every time, no matter what.
+14. 
+15. Here's roughly what I'm doing:
+16. 
+17. ```python
+18. from boltons.gcutils import get_all
+19. 
+20. class MyWorker:
+21.     pass
+22. 
+23. workers = [MyWorker() for _ in range(5)]
+24. print(len(get_all(MyWorker)))  # Expected: 5, but I get 0
+25. ```
+26. 
+27. It always returns an empty list. Doesn't matter what class I use, how many instances exist, nothing. Built-in types like bool still return empty too, but that was always the case as far as I remember.
+28. 
+29. I'm on Python 3.8 on Linux. I wonder if maybe some change to how Python's garbage collector works in newer patch versions could have caused this? Or maybe there's some dependency that changed? I tried with gc.collect() before calling it just in case, but it didn't help.
+30. 
+31. This is blocking my production monitoring dashboard since I rely on being able to enumerate live connection objects. Any help would be really appreciated!
+32. 
+33. ## Setup (if needed)
+34. ```bash
+35. docker exec bugbash-09aa61c9 bash -c "cd /repo && pip install -e ."
+36. ```
+37. 
+38. ## Testing
+39. Files are bind-mounted — edits in /tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo are immediately visible
+40. in the container. No sync step is needed.
+41. ```bash
+42. docker exec bugbash-09aa61c9 bash -c "cd /repo && python3 -m pytest tests/test_gcutils.py::test_get_all -xvs"
+43. ```
+44. 
+45. ## Workflow
+46. 1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo.
+47.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+48. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+49. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo.
+50. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+51.    docker exec bugbash-09aa61c9 bash -c "cd /repo && python3 -m pytest tests/test_gcutils.py::test_get_all -xvs"
+52. 5. **Iterate** until all tests pass.
+53. 6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo && git diff` to output the final patch.
+54. 
+55. IMPORTANT:
+56. - Only modify files necessary to fix the bug.
+57. - Do NOT refactor or change unrelated code.
+58. - Ensure ALL existing tests still pass.
+59.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 11s</sub>
+
+### 💬 Copilot
+
+I’ve got the brief. Next I’m tracing `gcutils.get_all` in source to pinpoint why class instances stopped being discovered.
+
+---
+
+<sub>⏱️ 11s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "get_all|gcutils|gc.get_objects|type\\(",
+  "path": "/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo",
+  "output_mode": "content",
+  "glob": "boltons/**/*.py",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>100 lines</summary>
+
+```
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/statsutils.py:424:    def _calc_pearson_type(self):
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/typeutils.py:70:      >>> type(make_sentinel('TEST')) == type(make_sentinel('TEST'))
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/typeutils.py:133:def get_all_subclasses(cls):
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/typeutils.py:149:    >>> [t.__name__ for t in get_all_subclasses(A)]
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/typeutils.py:151:    >>> [t.__name__ for t in get_all_subclasses(B)]
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/typeutils.py:182:    Unlike :func:`get_all_subclasses`, which returns a flat list,
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/queueutils.py:109:        self._pq = self._backend_type()
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/strutils.py:397:        target_type = type(text)
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/strutils.py:403:    if target_type and target_type != type(cleaned):
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/strutils.py:404:        cleaned = target_type(cleaned, 'utf-8')
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/strutils.py:465:        raise ValueError('expected text or bytes, not %r' % type(text))
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/dictutils.py:410:                    raise KeyError('empty %r' % type(self))
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/dictutils.py:912:        if type(items) is tuple and items and items[0] is _PAIRING:
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/dictutils.py:947:        if type(iterable) is type(self):
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/dictutils.py:1013:        return type(self) == type(other) and self.data == other.data
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/dictutils.py:1049:    return type(d)([(k, v) for k, v in d.items() if k in keys])
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/dictutils.py:1078:        return type(self)(data)
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/dictutils.py:1090:        return type(self), (dict(self),)
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/debugutils.py:230:        ret = type(obj).__getattribute__(obj, attr_name)
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/debugutils.py:232:            ret = type(obj).__getattribute__(self, attr_name)
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/debugutils.py:238:        type(obj).__setattr__(obj, attr_name, value)
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/debugutils.py:244:        type(obj).__delattr__(obj, attr_name)
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/debugutils.py:284:    trace_type = type(type_name, bases, attrs)
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/debugutils.py:295:    """Format a GC statistics dict (as produced by :class:`gcutils.GCToggler`)
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/socketutils.py:516:    def type(self):
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/cacheutils.py:403:                   fasttypes=frozenset([int, str, frozenset, type(None)])):
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/cacheutils.py:430:        key.extend([type(v) for v in args])
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/cacheutils.py:432:            key.extend([type(v) for k, v in sorted_items])
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/cacheutils.py:433:    elif len(key) == 1 and type(key[0]) in fasttypes:
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/iterutils.py:346:        def postprocess(chk, _sep=type(src)()): return _sep.join(chk)
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/iterutils.py:845:        raise TypeError('expected an iterable, not %r' % type(src))
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/iterutils.py:1087:        raise RuntimeError('unexpected iterable type: %r' % type(new_parent))
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/iterutils.py:1369:                                        % type(cur).__name__)
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/iterutils.py:1621:                ret = ((type(obj).__name__, id(type(obj)), obj)
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/iterutils.py:1622:                       < (type(other).__name__, id(type(other)), other))
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/tableutils.py:103:_DNR = {type(None), bool, complex, float, type(NotImplemented), slice,
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/tableutils.py:122:    def check_type(self, obj):
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/tableutils.py:136:    def check_type(self, obj):
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/tableutils.py:137:        return type(obj) not in _DNR and hasattr(obj, '__class__')
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/tableutils.py:168:    def check_type(self, obj):
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/tableutils.py:182:    def check_type(self, obj):
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/tableutils.py:196:    def check_type(self, obj):
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/tableutils.py:373:                    if it.check_type(to_check):
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/tableutils.py:381:            if type(data) in _DNR:
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/tableutils.py:388:                if it.check_type(to_check):
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/tableutils.py:393:                                      % type(data))
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/tableutils.py:404:                    if type(cell) in _DNR:
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/tbutils.py:495:                surrogate = '<unprintable %s object>' % type(v).__name__
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/tbutils.py:623:    return '<unprintable %s object>' % type(value).__name__
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/funcutils.py:380:    cn = type(obj).__name__
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/setutils.py:340:        return type(other)(vals)
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/setutils.py:551:    if type(wrapped) is _ComplementSet:
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/setutils.py:553:    if type(wrapped) is frozenset:
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/setutils.py:560:    if type(other) in (set, frozenset):
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/setutils.py:562:    elif type(other) is _ComplementSet:
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/setutils.py:571:    if type(other) in (set, frozenset):
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/setutils.py:573:    elif type(other) is _ComplementSet:
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/setutils.py:588:            assert type(excluded) in (set, frozenset)
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/setutils.py:590:            assert type(included) in (set, frozenset)
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/setutils.py:602:        if type(self._included) is frozenset or type(self._excluded) is frozenset:
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/setutils.py:717:        if type(items) in (set, frozenset):
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/setutils.py:719:        elif type(items) is _ComplementSet:
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/setutils.py:736:        if type(items) in (set, frozenset):
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/setutils.py:738:        elif type(items) is _ComplementSet:
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/setutils.py:947:            type(self) is type(other)
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/setutils.py:950:            type(other) in (set, frozenset) and self._included == other)
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/gcutils.py:51:point for exactly these tasks, and ``gcutils`` aims to facilitate it
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/gcutils.py:67:__all__ = ['get_all', 'GCToggler', 'toggle_gc', 'toggle_gc_postcollect',
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/gcutils.py:86:        return gc.get_objects()
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/gcutils.py:89:def get_all(type_obj, include_subtypes=True):
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/gcutils.py:95:    >>> len(get_all(Ratking))
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/gcutils.py:98:    However, there are some exceptions. For example, ``get_all(bool)``
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/gcutils.py:102:    >>> get_all(bool)
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/gcutils.py:109:    ``get_all()`` is optimized such that getting instances of
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/gcutils.py:117:      ``get_all()``, especially in concurrent environments. For
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/gcutils.py:129:        ret = [x for x in to_check if type(x) is type_obj]
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/gcutils.py:136:    del get_all
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/gcutils.py:151:    into their base class entry using :func:`typeutils.get_all_subclasses`.
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/gcutils.py:156:    for obj in gc.get_objects():
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/gcutils.py:157:        counts[type(obj)] += 1
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/gcutils.py:164:        from .typeutils import get_all_subclasses
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/gcutils.py:173:        subtypes = get_all_subclasses(typ)
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/gcutils.py:191:    Two GCTogglers are already present in the ``gcutils`` module:
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/gcutils.py:223:        self._enter_obj_count = len(gc.get_objects())
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/gcutils.py:235:        exit_obj_count = len(gc.get_objects())
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/mathutils.py:141:        if type(val) is not int:
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/mathutils.py:142:            if type(val) is list:
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/mathutils.py:144:            if type(val) is bytes:
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/mathutils.py:146:            if type(val) is str:
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/mathutils.py:158:            if type(val) is not int:
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/mathutils.py:159:                raise TypeError(f'initialized with bad type: {type(val).__name__}')
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/mathutils.py:170:        if type(k) is slice:
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/mathutils.py:172:        if type(k) is int:
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/mathutils.py:176:        raise TypeError(type(k))
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/mathutils.py:182:        if type(self) is not type(other):
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/mathutils.py:187:        if type(self) is not type(other):
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/mathutils.py:192:        if type(self) is not type(other):
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/urlutils.py:1316:                    raise KeyError('empty %r' % type(self))
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/ioutils.py:306:                type(s).__name__
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/ioutils.py:399:                type(s).__name__
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 11s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/gcutils.py.**
+
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/gcutils.py
+
+<details>
+<summary>277 lines</summary>
+
+```
+1. # Copyright (c) 2013, Mahmoud Hashemi
+2. #
+3. # Redistribution and use in source and binary forms, with or without
+4. # modification, are permitted provided that the following conditions are
+5. # met:
+6. #
+7. #    * Redistributions of source code must retain the above copyright
+8. #      notice, this list of conditions and the following disclaimer.
+9. #
+10. #    * Redistributions in binary form must reproduce the above
+11. #      copyright notice, this list of conditions and the following
+12. #      disclaimer in the documentation and/or other materials provided
+13. #      with the distribution.
+14. #
+15. #    * The names of the contributors may not be used to endorse or
+16. #      promote products derived from this software without specific
+17. #      prior written permission.
+18. #
+19. # THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+20. # "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+21. # LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+22. # A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+23. # OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+24. # SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+25. # LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+26. # DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+27. # THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+28. # (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+29. # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+30. 
+31. """The Python Garbage Collector (`GC`_) doesn't usually get too much
+32. attention, probably because:
+33. 
+34.   - Python's `reference counting`_ effectively handles the vast majority of
+35.     unused objects
+36.   - People are slowly learning to avoid implementing `object.__del__()`_
+37.   - The collection itself strikes a good balance between simplicity and
+38.     power (`tunable generation sizes`_)
+39.   - The collector itself is fast and rarely the cause of long pauses
+40.     associated with GC in other runtimes
+41. 
+42. Even so, for many applications, the time will come when the developer
+43. will need to track down:
+44. 
+45.   - Circular references
+46.   - Misbehaving objects (locks, ``__del__()``)
+47.   - Memory leaks
+48.   - Or just ways to shave off a couple percent of execution time
+49. 
+50. Thanks to the :mod:`gc` module, the GC is a well-instrumented entry
+51. point for exactly these tasks, and ``gcutils`` aims to facilitate it
+52. further.
+53. 
+54. .. _GC: https://docs.python.org/2/glossary.html#term-garbage-collection
+55. .. _reference counting: https://docs.python.org/2/glossary.html#term-reference-count
+56. .. _object.__del__(): https://docs.python.org/2/glossary.html#term-reference-count
+57. .. _tunable generation sizes: https://docs.python.org/2/library/gc.html#gc.set_threshold
+58. """
+59. # TODO: type survey
+60. 
+61. 
+62. import gc
+63. import sys
+64. import time
+65. from collections import Counter
+66. 
+67. __all__ = ['get_all', 'GCToggler', 'toggle_gc', 'toggle_gc_postcollect',
+68.            'type_census']
+69. 
+70. 
+71. def _get_candidate_objects(type_obj):
+72.     """Get the appropriate set of GC-managed objects to scan for instances
+73.     of *type_obj*.
+74. 
+75.     When the type object itself is tracked by the GC, we can use
+76.     :func:`gc.get_referents` as an optimization to narrow the search space.
+77.     Otherwise, we fall back to scanning all tracked objects.
+78.     """
+79.     try:
+80.         type_is_tracked = gc.is_tracked(type_obj)
+81.     except AttributeError:
+82.         type_is_tracked = False  # Python 2.6 and below don't get the speedup
+83.     if type_is_tracked:
+84.         return gc.get_referents(type_obj)
+85.     else:
+86.         return gc.get_objects()
+87. 
+88. 
+89. def get_all(type_obj, include_subtypes=True):
+90.     """Get a list containing all instances of a given type.  This will
+91.     work for the vast majority of types out there.
+92. 
+93.     >>> class Ratking(object): pass
+94.     >>> wiki, hak, sport = Ratking(), Ratking(), Ratking()
+95.     >>> len(get_all(Ratking))
+96.     3
+97. 
+98.     However, there are some exceptions. For example, ``get_all(bool)``
+99.     returns an empty list because ``True`` and ``False`` are
+100.     themselves built-in and not tracked.
+101. 
+102.     >>> get_all(bool)
+103.     []
+104. 
+105.     Still, it's not hard to see how this functionality can be used to
+106.     find all instances of a leaking type and track them down further
+107.     using :func:`gc.get_referrers` and :func:`gc.get_referents`.
+108. 
+109.     ``get_all()`` is optimized such that getting instances of
+110.     user-created types is quite fast. Setting *include_subtypes* to
+111.     ``False`` will further increase performance in cases where
+112.     instances of subtypes aren't required.
+113. 
+114.     .. note::
+115. 
+116.       There are no guarantees about the state of objects returned by
+117.       ``get_all()``, especially in concurrent environments. For
+118.       instance, it is possible for an object to be in the middle of
+119.       executing its ``__init__()`` and be only partially constructed.
+120.     """
+121.     # TODO: old-style classes
+122.     if not isinstance(type_obj, type):
+123.         raise TypeError('expected a type, not %r' % type_obj)
+124.     to_check = _get_candidate_objects(type_obj)
+125. 
+126.     if include_subtypes:
+127.         ret = [x for x in to_check if isinstance(x, type_obj)]
+128.     else:
+129.         ret = [x for x in to_check if type(x) is type_obj]
+130.     return ret
+131. 
+132. 
+133. _IS_PYPY = '__pypy__' in sys.builtin_module_names
+134. if _IS_PYPY:
+135.     # pypy's gc is just different, y'all
+136.     del get_all
+137. 
+138. 
+139. def type_census(group_by_base=False):
+140.     """Return a :class:`dict` mapping type objects to their instance counts
+141.     among all GC-tracked objects.  This is useful for memory profiling and
+142.     leak detection.
+143. 
+144.     >>> census = type_census()
+145.     >>> isinstance(census, dict)
+146.     True
+147.     >>> all(isinstance(k, type) for k in census)
+148.     True
+149. 
+150.     When *group_by_base* is ``True``, counts for subclasses are rolled up
+151.     into their base class entry using :func:`typeutils.get_all_subclasses`.
+152.     This gives a higher-level view of memory distribution across type
+153.     hierarchies.
+154.     """
+155.     counts = Counter()
+156.     for obj in gc.get_objects():
+157.         counts[type(obj)] += 1
+158. 
+159.     if not group_by_base:
+160.         return dict(counts)
+161. 
+162.     # roll up subtypes into their base class
+163.     try:
+164.         from .typeutils import get_all_subclasses
+165.     except ImportError:
+166.         return dict(counts)
+167. 
+168.     grouped = {}
+169.     seen = set()
+170.     for typ in sorted(counts, key=lambda t: t.__name__):
+171.         if typ in seen:
+172.             continue
+173.         subtypes = get_all_subclasses(typ)
+174.         total = counts[typ]
+175.         seen.add(typ)
+176.         for sub in subtypes:
+177.             if sub in counts:
+178.                 total += counts[sub]
+179.                 seen.add(sub)
+180.         grouped[typ] = total
+181.     return grouped
+182. 
+183. 
+184. class GCToggler:
+185.     """The ``GCToggler`` is a context-manager that allows one to safely
+186.     take more control of your garbage collection schedule. Anecdotal
+187.     experience says certain object-creation-heavy tasks see speedups
+188.     of around 10% by simply doing one explicit collection at the very
+189.     end, especially if most of the objects will stay resident.
+190. 
+191.     Two GCTogglers are already present in the ``gcutils`` module:
+192. 
+193.     - :data:`toggle_gc` simply turns off GC at context entrance, and
+194.       re-enables at exit
+195.     - :data:`toggle_gc_postcollect` does the same, but triggers an
+196.       explicit collection after re-enabling.
+197. 
+198.     >>> with toggle_gc:
+199.     ...     x = [object() for i in range(1000)]
+200. 
+201.     Between those two instances, the ``GCToggler`` type probably won't
+202.     be used much directly, but is documented for inheritance purposes.
+203. 
+204.     A *callback* can be provided to receive a stats dict on context exit,
+205.     which includes timing and object-count information.  This is useful
+206.     for profiling GC-sensitive code paths:
+207. 
+208.     >>> stats = {}
+209.     >>> toggler = GCToggler(postcollect=True, callback=lambda s: stats.update(s))
+210.     >>> with toggler:
+211.     ...     y = [dict() for _ in range(100)]
+212.     >>> 'elapsed' in stats
+213.     True
+214.     """
+215.     def __init__(self, postcollect=False, callback=None):
+216.         self.postcollect = postcollect
+217.         self.callback = callback
+218.         self._enter_time = None
+219.         self._enter_obj_count = None
+220.         self.last_stats = None
+221. 
+222.     def __enter__(self):
+223.         self._enter_obj_count = len(gc.get_objects())
+224.         self._enter_time = time.monotonic()
+225.         gc.disable()
+226.         return self
+227. 
+228.     def __exit__(self, exc_type, exc_val, exc_tb):
+229.         gc.enable()
+230.         collected = 0
+231.         if self.postcollect:
+232.             collected = gc.collect()
+233. 
+234.         elapsed = time.monotonic() - self._enter_time
+235.         exit_obj_count = len(gc.get_objects())
+236. 
+237.         stats = {
+238.             'elapsed': elapsed,
+239.             'collected': collected,
+240.             'enter_obj_count': self._enter_obj_count,
+241.             'exit_obj_count': exit_obj_count,
+242.             'obj_delta': exit_obj_count - self._enter_obj_count,
+243.         }
+244.         self.last_stats = stats
+245.         if self.callback is not None:
+246.             self.callback(stats)
+247. 
+248. 
+249. toggle_gc = GCToggler()
+250. """A context manager for disabling GC for a code block. See
+251. :class:`GCToggler` for more details."""
+252. 
+253. 
+254. toggle_gc_postcollect = GCToggler(postcollect=True)
+255. """A context manager for disabling GC for a code block, and collecting
+256. before re-enabling. See :class:`GCToggler` for more details."""
+257. 
+258. 
+259. def gc_log_callback(stats, label=None):
+260.     """A ready-made callback for :class:`GCToggler` that prints a summary
+261.     of GC statistics using :func:`debugutils.brief_repr` formatting.
+262. 
+263.     Args:
+264.         stats (dict): The stats dict provided by ``GCToggler`` on exit.
+265.         label (str): Optional label to prefix the log line.
+266. 
+267.     >>> cb = lambda s: gc_log_callback(s, label='test')
+268.     >>> toggler = GCToggler(postcollect=True, callback=cb)
+269.     """
+270.     try:
+271.         from .debugutils import brief_repr
+272.     except ImportError:
+273.         brief_repr = repr
+274.     prefix = ('%s ' % label) if label else ''
+275.     parts = ['%s=%s' % (k, brief_repr(v)) for k, v in stats.items()]
+276.     print('%sGCToggler stats: %s' % (prefix, ', '.join(parts)))
+277.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 20s</sub>
+
+### 💬 Copilot
+
+The optimization path looks suspicious: `get_all()` narrows the scan to `gc.get_referents(type_obj)`, and that may no longer include live instances on current CPython. I’m confirming that behavior in the container before patching.
+
+---
+
+<sub>⏱️ 21s</sub>
+
+### ✅ `bash`
+
+**Reproduce get_all failure in container**
+
+$ docker exec bugbash-09aa61c9 bash -lc 'cd /repo && python3 - <<"PY"
+import gc
+from boltons.gcutils import get_all, _get_candidate_objects
+class MyWorker:
+    pass
+workers = [MyWorker() for _ in range(5)]
+print("get_all", len(get_all(MyWorker)))
+print("type tracked", gc.is_tracked(MyWorker))
+refs = gc.get_referents(MyWorker)
+print("referents", len(refs))
+print("worker instances in referents", sum(1 for x in refs if isinstance(x, MyWorker)))
+print("worker instances in all gc objects", sum(1 for x in gc.get_objects() if isinstance(x, MyWorker)))
+PY'
+
+<details>
+<summary>6 lines</summary>
+
+```
+get_all 0
+type tracked True
+referents 4
+worker instances in referents 0
+worker instances in all gc objects 5
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 22s</sub>
+
+### ✅ `bash`
+
+**Run baseline targeted gcutils test**
+
+$ docker exec bugbash-09aa61c9 bash -lc 'cd /repo && python3 -m pytest tests/test_gcutils.py::test_get_all -xvs'
+
+<details>
+<summary>24 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-8.3.4, pluggy-1.5.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: cov-4.1.0
+collecting ... collected 1 item
+
+tests/test_gcutils.py::test_get_all FAILED
+
+=================================== FAILURES ===================================
+_________________________________ test_get_all _________________________________
+
+    def test_get_all():
+        class TestType:
+            pass
+    
+        tt = TestType()
+    
+>       assert len(get_all(TestType)) == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = len([])
+E        +    where [] = get_all(<class 'tests.test_gcutils.test_get_all.<locals>.TestType'>)
+
+tests/test_gcutils.py:16: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_gcutils.py::test_get_all - AssertionError: assert 0 == 1
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.04s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### 💬 Copilot
+
+The breakage is real on Python 3.8: classes are still GC-tracked, but their `gc.get_referents()` no longer contains instances. I’m checking whether a better GC API can preserve the fast path without falling back to a full scan.
+
+---
+
+<sub>⏱️ 29s</sub>
+
+### ✅ `bash`
+
+**Check gc.get_referrers on class objects**
+
+$ docker exec bugbash-09aa61c9 bash -lc 'cd /repo && python3 - <<"PY"
+import gc
+class MyWorker:
+    pass
+workers = [MyWorker() for _ in range(5)]
+refs = gc.get_referrers(MyWorker)
+print("referrers", len(refs))
+print("worker instances in referrers", sum(1 for x in refs if isinstance(x, MyWorker)))
+print("sample types", [type(x).__name__ for x in refs[:10]])
+PY'
+
+```
+referrers 9
+worker instances in referrers 5
+sample types ['getset_descriptor', 'getset_descriptor', 'tuple', 'MyWorker', 'MyWorker', 'MyWorker', 'MyWorker', 'MyWorker', 'dict']
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 29s</sub>
+
+### ✅ `bash`
+
+**Inspect gcutils history**
+
+$ cd /tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo && git --no-pager log --oneline -- boltons/gcutils.py | head -n 20
+
+```
+4ccd334 Initial commit
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 43s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/typeutils.py.**
+
+/tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/typeutils.py (lines 120-180)
+
+<details>
+<summary>61 lines</summary>
+
+```
+120.     >>> class MyObject(object): pass
+121.     ...
+122.     >>> issubclass(MyObject, object)  # always a fun fact
+123.     True
+124.     >>> issubclass('hi', 'friend')
+125.     False
+126.     """
+127.     try:
+128.         return _issubclass(subclass, baseclass)
+129.     except TypeError:
+130.         return False
+131. 
+132. 
+133. def get_all_subclasses(cls):
+134.     """Recursively finds and returns a :class:`list` of all types
+135.     inherited from *cls*.
+136. 
+137.     >>> class A(object):
+138.     ...     pass
+139.     ...
+140.     >>> class B(A):
+141.     ...     pass
+142.     ...
+143.     >>> class C(B):
+144.     ...     pass
+145.     ...
+146.     >>> class D(A):
+147.     ...     pass
+148.     ...
+149.     >>> [t.__name__ for t in get_all_subclasses(A)]
+150.     ['B', 'D', 'C']
+151.     >>> [t.__name__ for t in get_all_subclasses(B)]
+152.     ['C']
+153. 
+154.     """
+155.     try:
+156.         to_check = deque(cls.__subclasses__())
+157.     except (AttributeError, TypeError):
+158.         raise TypeError('expected type object, not %r' % cls)
+159.     seen, ret = set(), []
+160.     while to_check:
+161.         cur = to_check.popleft()
+162.         if cur in seen:
+163.             continue
+164.         ret.append(cur)
+165.         seen.add(cur)
+166.         to_check.extend(cur.__subclasses__())
+167.     return ret
+168. 
+169. 
+170. def get_type_tree(cls):
+171.     """Return a mapping of *cls* and all its subclasses (recursively) to
+172.     their respective direct subclass lists.  This is useful for
+173.     visualizing or programmatically walking a type hierarchy.
+174. 
+175.     >>> class X(object): pass
+176.     >>> class Y(X): pass
+177.     >>> class Z(X): pass
+178.     >>> tree = get_type_tree(X)
+179.     >>> sorted([c.__name__ for c in tree[X]])
+180.     ['Y', 'Z']
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 44s</sub>
+
+### ✅ `bash`
+
+**Check subclass visibility via get_referrers**
+
+$ docker exec bugbash-09aa61c9 bash -lc 'cd /repo && python3 - <<"PY"
+import gc
+class Base: pass
+class Sub(Base): pass
+items = [Base(), Sub(), Sub()]
+base_refs = gc.get_referrers(Base)
+sub_refs = gc.get_referrers(Sub)
+print("base refs base inst", sum(1 for x in base_refs if type(x) is Base))
+print("base refs sub inst", sum(1 for x in base_refs if type(x) is Sub))
+print("sub refs sub inst", sum(1 for x in sub_refs if type(x) is Sub))
+print("sub refs base inst", sum(1 for x in sub_refs if type(x) is Base))
+PY'
+
+```
+base refs base inst 1
+base refs sub inst 0
+sub refs sub inst 2
+sub refs base inst 0
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 57s</sub>
+
+### 💬 Copilot
+
+I found a targeted fix that preserves the optimized path: scan `gc.get_referrers()` of the class and its subclasses instead of `gc.get_referents()`, which is the part that stopped exposing instances on modern CPython.
+
+---
+
+<sub>⏱️ 57s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/gcutils.py\n@@\n-def _get_candidate_objects(type_obj):\n+def _get_candidate_objects(type_obj, include_subtypes=True):\n     \"\"\"Get the appropriate set of GC-managed objects to scan for instances\n     of *type_obj*.\n \n     When the type object itself is tracked by the GC, we can use\n-    :func:`gc.get_referents` as an optimization to narrow the search space.\n+    :func:`gc.get_referrers` as an optimization to narrow the search space.\n     Otherwise, we fall back to scanning all tracked objects.\n     \"\"\"\n     try:\n         type_is_tracked = gc.is_tracked(type_obj)\n     except AttributeError:\n         type_is_tracked = False  # Python 2.6 and below don't get the speedup\n     if type_is_tracked:\n-        return gc.get_referents(type_obj)\n+        ret = list(gc.get_referrers(type_obj))\n+        if include_subtypes:\n+            from .typeutils import get_all_subclasses\n+            for subtype in get_all_subclasses(type_obj):\n+                ret.extend(gc.get_referrers(subtype))\n+        return ret\n     else:\n         return gc.get_objects()\n@@\n-    to_check = _get_candidate_objects(type_obj)\n+    to_check = _get_candidate_objects(type_obj, include_subtypes=include_subtypes)\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo/boltons/gcutils.py
+```
+
+
+---
+
+<sub>⏱️ 1m 6s</sub>
+
+### 💬 Copilot
+
+The fix is in. I’m validating the original failure and then the full suite in the same container so the result reflects the actual runtime the issue described.
+
+---
+
+<sub>⏱️ 1m 10s</sub>
+
+### ✅ `bash`
+
+**Run targeted and full pytest suite in container**
+
+$ docker exec bugbash-09aa61c9 bash -lc 'cd /repo && python3 -m pytest tests/test_gcutils.py::test_get_all -xvs && python3 -m pytest -q'
+
+<details>
+<summary>17 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-8.3.4, pluggy-1.5.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: cov-4.1.0
+collecting ... collected 1 item
+
+tests/test_gcutils.py::test_get_all PASSED
+
+============================== 1 passed in 0.03s ===============================
+.................................................s...................... [ 16%]
+........................................................................ [ 33%]
+........................................................................ [ 50%]
+........................................................................ [ 66%]
+........................................................................ [ 83%]
+.......................................................................  [100%]
+430 passed, 1 skipped in 3.18s
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 14s</sub>
+
+### 💬 Copilot
+
+The regression is resolved; I’m grabbing the final diff now so the exact patch is captured cleanly.
+
+---
+
+<sub>⏱️ 1m 15s</sub>
+
+### ✅ `bash`
+
+**Show final patch diff**
+
+$ cd /tmp/bugbash_gen-case__boltons__gc-census-stats__logic-algorithm__706a707c_gpt-5.4_7_p5zy7l/repo && git --no-pager diff -- boltons/gcutils.py
+
+<details>
+<summary>38 lines</summary>
+
+```diff
+diff --git a/boltons/gcutils.py b/boltons/gcutils.py
+index 4a71cb8..bf1078d 100644
+--- a/boltons/gcutils.py
++++ b/boltons/gcutils.py
+@@ -68,12 +68,12 @@ __all__ = ['get_all', 'GCToggler', 'toggle_gc', 'toggle_gc_postcollect',
+            'type_census']
+ 
+ 
+-def _get_candidate_objects(type_obj):
++def _get_candidate_objects(type_obj, include_subtypes=True):
+     """Get the appropriate set of GC-managed objects to scan for instances
+     of *type_obj*.
+ 
+     When the type object itself is tracked by the GC, we can use
+-    :func:`gc.get_referents` as an optimization to narrow the search space.
++    :func:`gc.get_referrers` as an optimization to narrow the search space.
+     Otherwise, we fall back to scanning all tracked objects.
+     """
+     try:
+@@ -81,7 +81,12 @@ def _get_candidate_objects(type_obj):
+     except AttributeError:
+         type_is_tracked = False  # Python 2.6 and below don't get the speedup
+     if type_is_tracked:
+-        return gc.get_referents(type_obj)
++        ret = list(gc.get_referrers(type_obj))
++        if include_subtypes:
++            from .typeutils import get_all_subclasses
++            for subtype in get_all_subclasses(type_obj):
++                ret.extend(gc.get_referrers(subtype))
++        return ret
+     else:
+         return gc.get_objects()
+ 
+@@ -121,7 +126,7 @@ def get_all(type_obj, include_subtypes=True):
+     # TODO: old-style classes
+     if not isinstance(type_obj, type):
+         raise TypeError('expected a type, not %r' % type_obj)
+-    to_check = _get_candidate_objects(type_obj)
++    to_check = _get_candidate_objects(type_obj, include_subtypes=include_subtypes)
+ 
+     if include_subtypes:
+         ret = [x for x in to_check if isinstance(x, type_obj)]
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 21s</sub>
+
+### 💬 Copilot
+
+Fixed `boltons.gcutils.get_all()` in `boltons/gcutils.py`.
+
+The regression was the optimization path: it used `gc.get_referents(type_obj)`, which no longer exposes live instances for tracked user-defined classes on current CPython, so `get_all()` filtered an empty candidate set and returned `[]`. I changed that fast path to use `gc.get_referrers()` for the target class and, when `include_subtypes=True`, its subclasses, while preserving the existing `gc.get_objects()` fallback for untracked types.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
