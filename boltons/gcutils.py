@@ -81,7 +81,7 @@ def _get_candidate_objects(type_obj):
     except AttributeError:
         type_is_tracked = False  # Python 2.6 and below don't get the speedup
     if type_is_tracked:
-        return gc.get_referents(type_obj)
+        return gc.get_referrers(type_obj)
     else:
         return gc.get_objects()
 
