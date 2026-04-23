@@ -68,12 +68,12 @@ __all__ = ['get_all', 'GCToggler', 'toggle_gc', 'toggle_gc_postcollect',
            'type_census']
 
 
-def _get_candidate_objects(type_obj):
+def _get_candidate_objects(type_obj, include_subtypes=True):
     """Get the appropriate set of GC-managed objects to scan for instances
     of *type_obj*.
 
     When the type object itself is tracked by the GC, we can use
-    :func:`gc.get_referents` as an optimization to narrow the search space.
+    :func:`gc.get_referrers` as an optimization to narrow the search space.
     Otherwise, we fall back to scanning all tracked objects.
     """
     try:
@@ -81,7 +81,12 @@ def _get_candidate_objects(type_obj):
     except AttributeError:
         type_is_tracked = False  # Python 2.6 and below don't get the speedup
     if type_is_tracked:
-        return gc.get_referents(type_obj)
+        ret = list(gc.get_referrers(type_obj))
+        if include_subtypes:
+            from .typeutils import get_all_subclasses
+            for subtype in get_all_subclasses(type_obj):
+                ret.extend(gc.get_referrers(subtype))
+        return ret
     else:
         return gc.get_objects()
 
@@ -121,7 +126,7 @@ def get_all(type_obj, include_subtypes=True):
     # TODO: old-style classes
     if not isinstance(type_obj, type):
         raise TypeError('expected a type, not %r' % type_obj)
-    to_check = _get_candidate_objects(type_obj)
+    to_check = _get_candidate_objects(type_obj, include_subtypes=include_subtypes)
 
     if include_subtypes:
         ret = [x for x in to_check if isinstance(x, type_obj)]
